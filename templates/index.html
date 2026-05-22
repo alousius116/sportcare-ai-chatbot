@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SportCare AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>🏋️ SportCare AI</h1>
+            <p>Smart Sports Injury & Recovery Expert System</p>
+        </div>
+
+        <div id="chat-box">
+            <div class="bot message">
+                Hello! I am SportCare AI. Describe your sports injury or type any message to begin.
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Type your message here...">
+            <button onclick="sendMessage()">Send</button>
+            <button class="restart" onclick="restartChat()">Restart</button>
+        </div>
+
+        <p class="footer">
+            Disclaimer: This system gives basic fitness guidance only, not medical diagnosis.
+        </p>
+    </div>
+
+    <script>
+        const input = document.getElementById("user-input");
+
+        input.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        function addMessage(text, sender) {
+            const chatBox = document.getElementById("chat-box");
+            const messageDiv = document.createElement("div");
+            messageDiv.className = sender + " message";
+            messageDiv.innerHTML = text.replace(/\n/g, "<br>");
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = input.value.trim();
+            if (message === "") return;
+
+            addMessage(message, "user");
+            input.value = "";
+
+            addMessage("SportCare AI is thinking...", "typing");
+
+            fetch("/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message: message})
+            })
+            .then(response => response.json())
+            .then(data => {
+                const typing = document.querySelector(".typing");
+                if (typing) typing.remove();
+                addMessage(data.reply, "bot");
+            });
+        }
+
+        function restartChat() {
+            input.value = "restart";
+            sendMessage();
+        }
+    </script>
+</body>
+</html>
